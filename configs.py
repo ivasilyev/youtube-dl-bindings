@@ -31,7 +31,8 @@ class ConfigDTO(BaseModel):
         min_length=1,
         description="Playlist download command template"
     )
-    proxy: str = Field(
+    # Fixed: Wrapped type with Optional[str] so Pydantic safely permits a default of None
+    proxy: Optional[str] = Field(
         default=None,
         description="Proxy for binary update"
     )
@@ -52,6 +53,9 @@ class ConfigurationManager:
         return cls._instance
 
     def __init__(self):
+        # Prevent re-initialization on subsequent instance lookups
+        if hasattr(self, "_cfg") and self._cfg is not None:
+            return
         self._cfg: Optional[ConfigDTO] = None
         self._load_from_disk()
 
@@ -160,4 +164,21 @@ class ConfigurationManager:
                 self._cfg.playlist_download_template = s
                 self._save_to_disk()
             except ValidationError as e:
-                raise ValueError(f"Invalid single_download_template constraint: {e}")
+                raise ValueError(f"Invalid playlist_download_template constraint: {e}")
+
+    def get_proxy(self) -> Optional[str]:
+        """Thread-safely retrieves the current proxy string or None."""
+        with self.__lock:
+            return self._cfg.proxy
+
+    def set_proxy(self, value: Optional[str]) -> None:
+        """Thread-safely validates, updates, and flushes the proxy value to disk."""
+        with self.__lock:
+            try:
+                _cfg: ConfigDTO = deepcopy(self._cfg)
+                _cfg.proxy = value
+                ConfigDTO.model_validate(_cfg.model_dump())
+                self._cfg.proxy = value
+                self._save_to_disk()
+            except ValidationError as e:
+                raise ValueError(f"Invalid proxy constraint: {e}")
