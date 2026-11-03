@@ -14,6 +14,17 @@ from log import log
 _config = ConfigurationManager()
 
 
+def _get_proxies() -> dict:
+    proxy = _config.get_proxy()
+    if proxy is None:
+        return dict()
+    proxies = {
+        'http': _config.get_proxy(),
+        'https': _config.get_proxy()
+    }
+    return proxies
+
+
 def fetch_json_with_retry(url: str, max_attempts: int = None,
                           delay: int = None) -> Optional[Dict[str, Any]]:
     """
@@ -88,7 +99,11 @@ def fetch_binary_with_retry(url: str, file: str, max_attempts: int = None,
             log.info(f"Fetch binary file for attempt {attempt} of {max_attempts}...")
 
             # Use stream=True to avoid loading large files into memory immediately
-            response = requests.get(url, timeout=15, stream=True)
+            proxies = _get_proxies()
+            if len(_get_proxies().keys()) > 0:
+                response = requests.get(url, timeout=15, stream=True, proxies=proxies)
+            else:
+                response = requests.get(url, timeout=15, stream=True)
             response.raise_for_status()
 
             # Success: Write the raw binary content
