@@ -13,6 +13,7 @@ from m3u_creator import run_m3u_creator
 from models import RestResponseDto
 from playlist_downloader import playlist_download
 from updater import update
+from utils import is_empty
 
 _cfg: ConfigurationManager = ConfigurationManager()
 
@@ -100,6 +101,11 @@ set_int_model = api.model('SetIntRequest', {
 
 set_string_model = api.model('SetStringRequest', {
     'value': fields.String(required=True, description='New string value', min_length=1)
+})
+
+# Specialized model for proxy to support nullable/empty configurations
+set_proxy_model = api.model('SetProxyRequest', {
+    'value': fields.String(required=False, default=None, description='Proxy URL string or null/empty to clear proxy settings')
 })
 
 
@@ -202,6 +208,37 @@ class SetPlaylistDownloadTemplate(Resource):
         new_value = request.json.get('value')
         _cfg.set_playlist_download_template(new_value)
         dto: RestResponseDto = RestResponseDto(data={'playlist_download_template': new_value})
+        return dto.model_dump(), 200
+
+
+# =========================================================================
+# Endpoints for proxy
+# =========================================================================
+
+
+@api_ns.route('/config/get-proxy')
+class GetProxy(Resource):
+    @api.doc(description='Getter for proxy configurations. Returns a raw string or empty value.')
+    @api.response(200, 'Success', fields.String)
+    def get(self):
+        proxy_value = _cfg.get_proxy()
+        if is_empty(proxy_value):
+            return ""
+        return proxy_value
+
+
+@api_ns.route('/config/set-proxy')
+class SetProxy(Resource):
+    @api.expect(set_proxy_model, validate=True)
+    @api.marshal_with(rest_response_model, code=200)
+    @api.doc(description='Setter for proxy configurations. Send empty value or null to clear proxy.')
+    def post(self):
+        new_value = request.json.get('value')
+        # Normalize blank inputs as None type configuration
+        if new_value == "" or new_value is None:
+            new_value = None
+        _cfg.set_proxy(new_value)
+        dto: RestResponseDto = RestResponseDto(data={'proxy': new_value})
         return dto.model_dump(), 200
 
 
