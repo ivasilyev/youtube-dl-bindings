@@ -30,6 +30,10 @@ class ConfigDTO(BaseModel):
         min_length=1,
         description="Playlist download command template"
     )
+    proxy: str = Field(
+        default=None,
+        description="Proxy for binary update"
+    )
 
 
 class ConfigurationManager:
