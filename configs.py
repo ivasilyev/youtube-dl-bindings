@@ -34,7 +34,7 @@ class ConfigDTO(BaseModel):
     # Fixed: Wrapped type with Optional[str] so Pydantic safely permits a default of None
     proxy: Optional[str] = Field(
         default=None,
-        description="Proxy for binary update"
+        description="SOCKS proxy for binary update"
     )
 
 
