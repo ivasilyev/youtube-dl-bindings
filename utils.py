@@ -38,8 +38,13 @@ def fetch_json_with_retry(url: str, max_attempts: int = None,
     log.info(f"Fetch url: '{url}'")
     for attempt in range(1, max_attempts + 1):
         try:
-            log.info(f"Fetch JSON for attempt {attempt} of {max_attempts}...")
-            response = requests.get(url, timeout=10)
+            proxies: dict = _get_proxies()
+            if len(proxies.keys()) > 0:
+                log.info(f"Fetch JSON for attempt {attempt} of {max_attempts} via proxy...")
+                response = requests.get(url, timeout=15, proxies=proxies)
+            else:
+                log.info(f"Fetch JSON for attempt {attempt} of {max_attempts}...")
+                response = requests.get(url, timeout=15)
             response.raise_for_status()
 
             # Success: Parse and return the JSON
@@ -96,13 +101,13 @@ def fetch_binary_with_retry(url: str, file: str, max_attempts: int = None,
     log.info(f"Fetch url: '{url}'")
     for attempt in range(1, max_attempts + 1):
         try:
-            log.info(f"Fetch binary file for attempt {attempt} of {max_attempts}...")
-
             # Use stream=True to avoid loading large files into memory immediately
-            proxies = _get_proxies()
-            if len(_get_proxies().keys()) > 0:
+            proxies: dict = _get_proxies()
+            if len(proxies.keys()) > 0:
+                log.info(f"Fetch binary file for attempt {attempt} of {max_attempts} via proxy...")
                 response = requests.get(url, timeout=15, stream=True, proxies=proxies)
             else:
+                log.info(f"Fetch binary file for attempt {attempt} of {max_attempts}...")
                 response = requests.get(url, timeout=15, stream=True)
             response.raise_for_status()
 

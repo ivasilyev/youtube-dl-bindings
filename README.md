@@ -152,5 +152,6 @@ sudo systemctl enable "${TOOL_SERVICE_NAME}"
 sudo systemctl restart "${TOOL_SERVICE_NAME}"
 sleep 3
 sudo systemctl status "${TOOL_SERVICE_NAME}"
-sudo journalctl -u "${TOOL_SERVICE_NAME}"
+sudo journalctl -u "${TOOL_SERVICE_NAME}" -n 50 --no-pager
+sudo journalctl -u "${TOOL_SERVICE_NAME}" -f
 ```
