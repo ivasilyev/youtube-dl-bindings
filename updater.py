@@ -9,7 +9,7 @@ from constants import BINARY_DIR
 from file_system_utils import extract_archive, find_files, get_basename_without_all_extensions, \
     move_recursively, remove_recursively, add_execution_permissions
 from log import log
-from utils import download_latest_github_release, fetch_latest_tag_name, fetch_binary_with_retry
+from utils import download_latest_github_release, fetch_latest_tag_name, fetch_binary_with_retry_via_aria2
 
 
 def download_ffmpeg():
@@ -18,7 +18,7 @@ def download_ffmpeg():
     file = template.format(release_tag=release_tag)
     url = f"https://github.com/{repository}/releases/download/{release_tag}/{file}"
     archive = os.path.join(BINARY_DIR, file)
-    fetch_binary_with_retry(url=url, file=archive)
+    fetch_binary_with_retry_via_aria2(url=url, file=archive)
     extract_to = os.path.join(BINARY_DIR, "ffmpeg-latest")
     extract_archive(archive=archive, directory=extract_to)
     bin_dir = os.path.join(extract_to, get_basename_without_all_extensions(archive), "bin")
