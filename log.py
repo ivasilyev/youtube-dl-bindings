@@ -1,4 +1,5 @@
 import logging
+import os
 import threading
 from sys import stdout
 
@@ -23,7 +24,12 @@ class Log:
     def __init__(self):
         # _LOG = get_logger()
         self.logger = logging.getLogger()
-        self.logger.setLevel(logging.INFO)
+        level = os.getenv("LOGGING_LEVEL", "INFO")
+        try:
+            logging_level = getattr(logging, level)
+        except AttributeError:
+            logging_level = logging.INFO
+        self.logger.setLevel(logging_level)
         formatter = logging.Formatter(LOGGING_FORMAT)
         stdout_handler = logging.StreamHandler(stdout)
         stdout_handler.setFormatter(formatter)
