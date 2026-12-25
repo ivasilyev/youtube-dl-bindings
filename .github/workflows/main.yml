@@ -3,6 +3,8 @@ name: Build and Push Docker Image
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * 3'  # Every Wednesday @ 5AM
 #  push:
 #    branches:
 #      - main
