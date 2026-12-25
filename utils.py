@@ -216,7 +216,7 @@ def download_latest_github_release(repository: str, file: str):
     log.info(f"Download {repository}")
     release_tag = fetch_latest_tag_name(repository)
     url = f"https://github.com/{repository}/releases/download/{release_tag}/{file}"
-    fetch_binary_with_retry(url=url, file=os.path.join(BINARY_DIR, file))
+    fetch_binary_with_retry_via_aria2(url=url, file=os.path.join(BINARY_DIR, file))
 
 
 def render_template(template_string: str, values_dict: dict) -> str:
