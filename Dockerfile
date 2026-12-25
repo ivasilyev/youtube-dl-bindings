@@ -5,7 +5,9 @@ ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && \
     apt-get install \
         --yes \
-        aria2 && \
+        aria2 \
+        python3-socks \
+        python3-venv && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
