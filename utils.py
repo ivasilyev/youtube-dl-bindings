@@ -160,7 +160,7 @@ def fetch_binary_with_retry_via_aria2(url: str, file: str, max_attempts: int = N
 
     cmd = [
         "aria2c",
-        "--continue=true",
+        "--continue",
         f"--dir='{out_dir}'",
         f"--out='{out_name}'",
         "--file-allocation=none",
@@ -199,8 +199,8 @@ def fetch_binary_with_retry_via_aria2(url: str, file: str, max_attempts: int = N
                 line = line.strip()
                 if line:
                     lines.append(line)
-            log.debug(f"STDOUT: `{''.join(lines)}`")
-
+            stdout = "\n".join(lines)
+            log.debug(f"STDOUT: `{stdout}`")
             log.info(f"Downloaded: '{file}'")
             return file
 

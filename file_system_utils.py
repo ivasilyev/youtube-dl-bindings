@@ -137,6 +137,7 @@ def extract_tar_xz_recursively(tar_path: str, extract_to: str) -> None:
 
 
 def extract_archive(archive: str, directory: str):
+    log.debug(f"Extract archive '{archive}' to directory '{directory}'")
     if archive.endswith(".zip"):
         return extract_zip_recursively(zip_path=archive, extract_to=directory)
     if archive.endswith(".tar.gz"):
