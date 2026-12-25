@@ -18,3 +18,4 @@ RUN chmod +x run_web_server.sh
 EXPOSE 8090
 
 CMD ["./run_web_server.sh"]
+
