@@ -9,8 +9,9 @@ SHELL ["/bin/bash", "-c"]
 RUN python -m venv venv && \
     source "venv/bin/activate" && \
     pip install \
-    --no-cache-dir \
-    --requirement "requirements.txt"
+        --no-cache-dir \
+        --requirement "requirements.txt" && \
+    python updater.py
 
 RUN chmod +x run_web_server.sh
 
