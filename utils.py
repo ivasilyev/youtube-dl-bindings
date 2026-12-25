@@ -185,15 +185,21 @@ def fetch_binary_with_retry_via_aria2(url: str, file: str, max_attempts: int = N
                 log.info(f"Fetch binary file for attempt {attempt} of {max_attempts} via proxy...")
             else:
                 log.info(f"Fetch binary file for attempt {attempt} of {max_attempts}...")
-
+            log.debug(f"Execute command: '{cmd}'")
             # Runs aria2c and raises CalledProcessError if exit code != 0
-            subprocess.run(
+            process: subprocess.CompletedProcess = subprocess.run(
                 cmd,
                 check=True,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
             )
+            lines = []
+            for line in process.stdout:
+                line = line.strip()
+                if line:
+                    lines.append(line)
+            log.debug(f"STDOUT: `{''.join(lines)}`")
 
             log.info(f"Downloaded: '{file}'")
             return file
