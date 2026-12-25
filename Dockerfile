@@ -35,6 +35,8 @@ RUN curl -sO "https://raw.githubusercontent.com/ivasilyev/Misc/refs/heads/master
     chmod +x "update_youtube-dl.sh" && \
     "./update_youtube-dl.sh"
 
+RUN rm -rf /tmp/*
+
 RUN chmod +x run_web_server.sh
 
 ENV PATH="/app/bin:${PATH}"
