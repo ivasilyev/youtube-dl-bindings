@@ -1,7 +1,9 @@
 import os
 import re
+import subprocess
 import time
-from typing import Any, Dict, Optional
+from typing import Any, Dict
+from typing import Optional
 
 import requests
 from jinja2 import Template
@@ -124,6 +126,85 @@ def fetch_binary_with_retry(url: str, file: str, max_attempts: int = None,
             log.debug(f"Attempt {attempt} failed: {e}")
 
         # Wait before retrying, except after the final attempt
+        if attempt < max_attempts:
+            time.sleep(delay)
+
+    log.info("All attempts failed. Could not fetch the binary file.")
+    return None
+
+
+def fetch_binary_with_retry_via_aria2(url: str, file: str, max_attempts: int = None, delay: int = None) -> Optional[str]:
+    """
+    Fetches a web binary file using aria2c with retry logic.
+
+    Args:
+        url: The direct URL to the binary file.
+        file: The destination path for the downloaded binary file.
+        max_attempts: Maximum number of retry attempts.
+        delay: Wait time in seconds between retries.
+
+    Returns:
+        The file path if successful, or None if all attempts fail.
+    """
+    if max_attempts is None:
+        max_attempts = _config.get_fetch_max_attempts()
+    if delay is None:
+        delay = _config.get_fetch_max_delay_seconds()
+
+    out_dir = os.path.dirname(os.path.abspath(file))
+    out_name = os.path.basename(file)
+    os.makedirs(out_dir, exist_ok=True)
+
+    # Equivalent to $(nproc) in bash
+    cpu_count = str(os.cpu_count() or 1)
+
+    cmd = [
+        "aria2c",
+        "--continue=true",
+        f"--dir='{out_dir}'",
+        f"--out='{out_name}'",
+        "--file-allocation=none",
+        f"--max-connection-per-server={cpu_count}",
+        f"--split={cpu_count}",
+        "--console-log-level=warn",  # Keeps stdout clean for your logger
+        url,
+    ]
+
+    # Map existing _get_proxies() dict to aria2c proxy flags
+    proxies: dict = _get_proxies()
+    if proxies:
+        if "http" in proxies:
+            cmd.append(f"--http-proxy={proxies['http']}")
+        if "https" in proxies:
+            cmd.append(f"--https-proxy={proxies['https']}")
+
+    log.info(f"Fetch url: '{url}'")
+    for attempt in range(1, max_attempts + 1):
+        try:
+            if proxies:
+                log.info(f"Fetch binary file for attempt {attempt} of {max_attempts} via proxy...")
+            else:
+                log.info(f"Fetch binary file for attempt {attempt} of {max_attempts}...")
+
+            # Runs aria2c and raises CalledProcessError if exit code != 0
+            subprocess.run(
+                cmd,
+                check=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+
+            log.info(f"Downloaded: '{file}'")
+            return file
+
+        except subprocess.CalledProcessError as e:
+            err_msg = e.stderr.strip() or e.stdout.strip()
+            log.debug(f"Attempt {attempt} failed (exit code {e.returncode}): {err_msg}")
+        except FileNotFoundError:
+            log.error("aria2c binary not found in PATH.")
+            return None
+
         if attempt < max_attempts:
             time.sleep(delay)
 
