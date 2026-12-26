@@ -204,8 +204,10 @@ def fetch_binary_with_retry_via_aria2(url: str, file: str, max_attempts: int = N
             log.debug(f"Execute command: '{cmd}'")
             # Runs aria2c and raises CalledProcessError if exit code != 0
             sp_run(cmd)
-            log.info(f"Downloaded: '{file}'")
-            return file
+            if os.path.isfile(file):
+                log.info(f"Downloaded: '{file}'")
+                return file
+            log.warning(f"Failed to download: '{file}'")
 
         except subprocess.CalledProcessError as e:
             err_msg = e.stderr.strip() or e.stdout.strip()
