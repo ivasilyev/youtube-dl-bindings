@@ -197,10 +197,10 @@ def fetch_binary_with_retry_via_aria2(url: str, file: str, max_attempts: int = N
             lines = []
             for line in process.stdout:
                 line = line.strip()
-                if line:
+                if len(line) > 0:
                     lines.append(line)
             stdout = "\n".join(lines)
-            log.debug(f"STDOUT: `{stdout}`")
+            log.debug(f"STDOUT: `{process.stdout}`")
             log.info(f"Downloaded: '{file}'")
             return file
 
