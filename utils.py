@@ -177,8 +177,8 @@ def fetch_binary_with_retry_via_aria2(url: str, file: str, max_attempts: int = N
     cmd = [
         "aria2c",
         "--continue",
-        f"--dir='{out_dir}'",
-        f"--out='{out_name}'",
+        f"--dir={out_dir}",
+        f"--out={out_name}",
         "--file-allocation=none",
         f"--max-connection-per-server={cpu_count}",
         f"--split={cpu_count}",
