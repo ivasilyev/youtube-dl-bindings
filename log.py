@@ -24,7 +24,7 @@ class Log:
     def __init__(self):
         # _LOG = get_logger()
         self.logger = logging.getLogger()
-        level = os.getenv("LOGGING_LEVEL", "INFO")
+        level = os.getenv("LOGGING_LEVEL", "INFO").upper()
         try:
             logging_level = getattr(logging, level)
         except AttributeError:
