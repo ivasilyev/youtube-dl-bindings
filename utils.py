@@ -2,7 +2,7 @@ import os
 import re
 import subprocess
 import time
-from typing import Any, Dict
+from typing import Any, Dict, List
 from typing import Optional
 
 import requests
@@ -133,6 +133,22 @@ def fetch_binary_with_retry(url: str, file: str, max_attempts: int = None,
     return None
 
 
+def sp_run(cmd: List[str]):
+    process: subprocess.CompletedProcess = subprocess.run(
+        cmd,
+        check=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    stdout = str(process.stdout).strip()
+    if len(stdout) > 0:
+        log.debug(f"STDOUT: `{process.stdout}`")
+    stderr = str(process.stderr).strip()
+    if len(stderr) > 0:
+        log.debug(f"STDERR: `{process.stderr}`")
+
+
 def fetch_binary_with_retry_via_aria2(url: str, file: str, max_attempts: int = None, delay: int = None) -> Optional[str]:
     """
     Fetches a web binary file using aria2c with retry logic.
@@ -187,20 +203,7 @@ def fetch_binary_with_retry_via_aria2(url: str, file: str, max_attempts: int = N
                 log.info(f"Fetch binary file for attempt {attempt} of {max_attempts}...")
             log.debug(f"Execute command: '{cmd}'")
             # Runs aria2c and raises CalledProcessError if exit code != 0
-            process: subprocess.CompletedProcess = subprocess.run(
-                cmd,
-                check=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-            )
-            lines = []
-            for line in process.stdout:
-                line = line.strip()
-                if len(line) > 0:
-                    lines.append(line)
-            stdout = "\n".join(lines)
-            log.debug(f"STDOUT: `{process.stdout}`")
+            sp_run(cmd)
             log.info(f"Downloaded: '{file}'")
             return file
 
