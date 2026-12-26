@@ -1,3 +1,7 @@
+# docker build --network=host --progress=plain -t youtube-dl-bindings .
+# docker run --entrypoint /bin/bash -it --rm youtube-dl-bindings
+# docker run --rm -it -p 8090:8090 youtube-dl-bindings .
+
 FROM python:3.15-slim
 
 ARG DEBIAN_FRONTEND=noninteractive
