@@ -5,6 +5,7 @@
 FROM python:3.15-slim
 
 ARG DEBIAN_FRONTEND=noninteractive
+ARG LOGGING_LEVEL="debug"
 
 ENV TOOL_DIR="/opt/youtube-dl-bindings"
 
