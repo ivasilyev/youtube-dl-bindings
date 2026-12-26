@@ -2,20 +2,42 @@ FROM python:3.15-slim
 
 ARG DEBIAN_FRONTEND=noninteractive
 
+ENV TOOL_DIR="/opt/youtube-dl-bindings"
+
 RUN apt-get update && \
     apt-get install \
         --yes \
         aria2 \
         curl \
+        git \
         python3-socks \
         python3-venv \
+        sudo \
         unzip \
         xz-utils && \
     rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
+RUN git clone \
+        --depth 1 \
+        "https://github.com/ivasilyev/youtube-dl-bindings" \
+        "${TOOL_DIR}" && \
+    groupadd \
+        --gid 1000 \
+        docker && \
+    useradd \
+        --create-home \
+        --uid 1000 \
+        --gid 1000 \
+        --shell "/bin/bash" \
+        docker && \
+    echo "docker:docker" | chpasswd && \
+    echo "docker ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/docker && \
+    chmod 0440 "/etc/sudoers.d/docker" && \
+    chown -Rv "docker:docker" "${TOOL_DIR}"
 
-COPY . .
+USER docker
+
+WORKDIR /opt/youtube-dl-bindings
 
 SHELL ["/bin/bash", "-c"]
 
@@ -39,7 +61,7 @@ RUN rm -rf /tmp/*
 
 RUN chmod +x run_web_server.sh
 
-ENV PATH="/app/bin:${PATH}"
+ENV PATH="${TOOL_DIR}:${PATH}"
 
 EXPOSE 8090
 
